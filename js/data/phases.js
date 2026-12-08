@@ -411,7 +411,7 @@ window.PHASES = [
       'Đưa dự án lên GitHub chuyên nghiệp: README, OpenAPI được kiểm soát, CI/CD, quét bảo mật, bảo vệ nhánh, phát hành kèm attestation',
       'Tự đánh giá bằng rubric, viết ADR và trình bày danh mục dự án một cách trung thực',
     ],
-    prerequisites: 'Hoàn thành các giai đoạn 0–9 (bắt buộc cho dự án 1–2 và 5); giai đoạn 10 cho dự án 2–3; giai đoạn 11 cho dự án 4. Có thể làm theo thứ tự tuỳ chọn, nhưng dự án 1 và dự án 5 nên làm với ít nhất một dự án trước đó.',
+    prerequisites: 'Hoàn thành các giai đoạn 0–9 trước khi làm Blog API hoặc E-commerce. Học thêm giai đoạn 10 cho các dự án E-commerce và Microservices, giai đoạn 11 cho dự án RAG. Với dự án 5, hãy chọn một dự án đã làm để viết tài liệu, thiết lập CI/CD và phát hành lên GitHub.',
     resources: [
       { label: 'springdoc-openapi — Documentation', url: 'https://springdoc.org/' },
       { label: 'OpenAPI Specification (latest)', url: 'https://spec.openapis.org/oas/latest.html' },
@@ -424,7 +424,7 @@ window.PHASES = [
       { label: 'Stoplight Spectral — OpenAPI linter', url: 'https://github.com/stoplightio/spectral' },
     ],
     lessons: [
-      { id: 78, title: 'Dự án 1: Blog API · Tổng quan, bản đồ 11 bước và bảng kiểm kê', project: true },
+      { id: 78, projectTitle: 'Dự án 1 · Blog API', title: 'Dự án 1: Blog API · Tổng quan, bản đồ 11 bước và bảng kiểm kê', project: true },
       { id: '78-1', title: 'Dự án 1 · Bước 1: Khởi tạo dự án và hạ tầng kiểm thử trên PostgreSQL thật', project: true },
       { id: '78-2', title: 'Dự án 1 · Bước 2: Schema Flyway, entity và các ràng buộc ở tầng CSDL', project: true },
       { id: '78-3', title: 'Dự án 1 · Bước 3: Hợp đồng lỗi Problem Details và phân trang an toàn', project: true },
@@ -439,7 +439,7 @@ window.PHASES = [
       { id: 79, title: 'Dự án 2: E-commerce monolith', project: true },
       { id: 80, title: 'Dự án 3: Microservices với Kafka, gateway, tracing, K8s', project: true },
       { id: 81, title: 'Dự án 4: Ứng dụng RAG với Spring AI', project: true },
-      { id: 82, title: 'Đưa project lên GitHub với CI/CD, README, OpenAPI', project: true },
+      { id: 82, projectTitle: 'Dự án 5 · Đưa dự án lên GitHub', title: 'Đưa project lên GitHub với CI/CD, README, OpenAPI', project: true },
     ],
   },
 ];

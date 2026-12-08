@@ -36,7 +36,9 @@
 
   const doneCount = (phase) => phase.lessons.filter((l) => state.done[String(l.id)]).length;
   const totalLessons = ORDER.length;
-  const MAIN_PHASES = PHASES.filter((p) => p.id > 0).length;
+  const phaseSize = (phase) => phase.id === 12
+    ? new Set(phase.lessons.map((lesson) => String(lesson.id).split('-')[0])).size + ' dự án'
+    : phase.lessons.length + ' bài';
   const totalDone = () => ORDER.filter((id) => state.done[id]).length;
 
   /* ───────────── Java syntax highlight ───────────── */
@@ -183,17 +185,17 @@
 
   function viewHome() {
     document.title = 'Java 25 & Spring Boot 4 — Zero to Hero';
-    const readyPhases = PHASES.filter(phaseReady).length;
-    const readyLessons = ORDER.filter(hasContent).length;
     const firstReady = ORDER.find(hasContent);
+    const resume = META.has(state.lastLesson) && hasContent(state.lastLesson);
     const cards = PHASES.map((p) => {
       const ready = phaseReady(p);
       const d = doneCount(p);
-      return '<a class="card phase-card' + (ready ? '' : ' soon') + '" href="#/phase/' + p.id + '">' +
+      const group = sectionTitles.get(p.id);
+      return (group ? '<h3 class="roadmap-group">' + esc(group) + '</h3>' : '') + '<a class="card phase-card' + (ready ? '' : ' soon') + '" href="#/phase/' + p.id + '">' +
         '<div class="top"><span class="ico" aria-hidden="true">' + p.icon + '</span><div><div class="eyebrow">Giai đoạn ' + p.id + '</div><h3>' + esc(p.title) + '</h3></div></div>' +
         '<p>' + esc(p.goal) + '</p>' +
         (ready ? progressBar(d, p.lessons.length) : '') +
-        '<div class="meta"><span class="chip">⏱ ' + esc(p.duration) + '</span><span class="chip">' + p.lessons.length + ' bài</span>' +
+        '<div class="meta"><span class="chip">⏱ ' + esc(p.duration) + '</span><span class="chip">' + phaseSize(p) + '</span>' +
         (ready ? '<span class="chip accent">Đã có nội dung</span>' : '<span class="chip">Sắp ra mắt</span>') + '</div></a>';
     }).join('');
 
@@ -201,13 +203,12 @@
       '<section class="hero">' +
         '<span class="chip accent">Java 25 LTS · Spring Boot 4.x</span>' +
         '<h1>Từ <em>zero</em> đến <em>hero</em> với Java &amp; Spring Boot</h1>' +
-        '<p>Lộ trình ' + MAIN_PHASES + ' giai đoạn (cộng phần khởi động), từ cú pháp đầu tiên đến kiến trúc microservices. Mỗi bài có lý thuyết, code chạy được, bài tập và trắc nghiệm để bạn tự kiểm tra.</p>' +
-        '<div class="hero-actions"><a class="btn primary" href="#/lesson/' + firstReady + '">Bắt đầu học ngay →</a><a class="btn" href="#/phase/1">Xem Giai đoạn 1</a></div>' +
+        '<p>Bắt đầu với Java, xây REST API bằng Spring Boot, rồi áp dụng kiến thức vào các dự án thực chiến. Lộ trình có ví dụ mã nguồn, bài tập và trắc nghiệm.</p>' +
+        '<div class="hero-actions"><a class="btn primary" href="#/lesson/' + (resume ? state.lastLesson : firstReady) + '">' + (resume ? 'Học tiếp · ' + esc(META.get(state.lastLesson).lesson.title) : 'Bắt đầu học ngay →') + '</a><a class="btn" href="#/phase/12">Xem dự án thực chiến</a></div>' +
       '</section>' +
       '<div class="stats">' +
-        '<div class="card stat"><b>' + MAIN_PHASES + '</b><span>giai đoạn + khởi động</span></div>' +
-        '<div class="card stat"><b>' + totalLessons + '</b><span>bài học trong lộ trình</span></div>' +
-        '<div class="card stat"><b>' + readyLessons + '</b><span>bài đã có nội dung (' + readyPhases + ' giai đoạn)</span></div>' +
+        '<div class="card stat"><b>' + PHASES.length + '</b><span>giai đoạn, gồm cả khởi động</span></div>' +
+        '<div class="card stat"><b>' + totalLessons + '</b><span>mục học, gồm cả phần dự án</span></div>' +
         '<div class="card stat"><b>' + totalDone() + '/' + totalLessons + '</b><span>bạn đã hoàn thành</span></div>' +
       '</div>' +
       '<h2 class="section-title">Các giai đoạn</h2>' +
@@ -242,12 +243,14 @@
       '<div class="crumbs"><a href="#/">Trang chủ</a> / Giai đoạn ' + phase.id + '</div>' +
       '<h1 class="page-title">' + phase.icon + ' Giai đoạn ' + phase.id + ': ' + esc(phase.title) + '</h1>' +
       '<p class="lead">' + esc(phase.goal) + '</p>' +
-      '<div class="meta-row"><span class="chip">⏱ ' + esc(phase.duration) + '</span><span class="chip">📚 ' + phase.lessons.length + ' bài</span><span class="chip teal">Mức độ: ' + esc(phase.level) + '</span>' +
-        (ready ? '<span class="chip accent">' + d + '/' + phase.lessons.length + ' hoàn thành</span>' : '') + '</div>' +
+      '<div class="meta-row"><span class="chip">⏱ ' + esc(phase.duration) + '</span><span class="chip">📚 ' + phaseSize(phase) + '</span><span class="chip teal">Mức độ: ' + esc(phase.level) + '</span>' +
+        (ready ? '<span class="chip accent">' + d + '/' + phase.lessons.length + ' mục hoàn thành</span>' : '') + '</div>' +
       (ready ? progressBar(d, phase.lessons.length) : '') +
       (!ready ? '<div class="soon-banner"><strong>Nội dung đang được soạn.</strong> Danh sách bài dưới đây là khung lộ trình; chi tiết từng bài sẽ được bổ sung ở các bước tiếp theo.</div>' : '') +
       ((outcomes || side.length) ? '<div class="two-col">' + outcomes + '<div style="display:grid;gap:18px;align-content:start">' + side.join('') + '</div></div>' : '') +
-      '<h2 class="section-title">Danh sách bài học</h2><div class="lesson-list">' + rows + '</div>';
+      (phase.id === 12
+        ? '<h2 class="section-title">Danh sách dự án</h2><div class="project-list">' + projectMenu(phase, phase.lessons, false) + '</div>'
+        : '<h2 class="section-title">Danh sách bài học</h2><div class="lesson-list">' + rows + '</div>');
   }
 
   function viewLesson(id) {
@@ -383,19 +386,60 @@
   /* ───────────── sidebar ───────────── */
   const nav = $('#nav');
   const searchInput = $('#search');
-  const openPhases = new Set([0]);
+  let expandedPhase = null;
+  const foldedResults = new Set();
+  const sectionTitles = new Map([
+    [0, 'Nền tảng Java'],
+    [4, 'Phát triển với Spring Boot'],
+    [8, 'Kiểm thử, vận hành và kiến trúc'],
+    [11, 'Mở rộng và thực hành'],
+  ]);
   let currentLesson = null, currentPhase = null, query = '';
 
   const searchIndex = new Map();
   ORDER.forEach((id) => {
     const { lesson } = META.get(id);
-    let text = lesson.title;
+    let text = 'Bài ' + id + ' ' + lesson.title;
+    if (META.get(id).phase.id === 12) {
+      const project = META.get(id.split('-')[0]).lesson;
+      text += ' ' + (project.projectTitle || project.title);
+    }
     if (hasContent(id)) {
       const d = LESSONS[id];
       text += ' ' + (d.goals || []).join(' ') + ' ' + d.blocks.map((b) => stripTags(b.html || b.text || b.summary || (b.items || []).join(' ') || b.code || '')).join(' ');
     }
     searchIndex.set(id, norm(stripTags(text)));
   });
+
+  function projectMenu(phase, matches, searching) {
+    const groups = new Map();
+    for (const lesson of matches) {
+      const root = String(lesson.id).split('-')[0];
+      if (!groups.has(root)) groups.set(root, []);
+      groups.get(root).push(lesson);
+    }
+    return Array.from(groups, ([root, lessons]) => {
+      const project = META.get(root).lesson;
+      const active = currentLesson && currentLesson.split('-')[0] === root;
+      const link = (id, title, section = '') => {
+        const href = '#/lesson/' + id + (section ? '/' + section : '');
+        const tick = !section && state.done[id] ? '<span class="tick" aria-label="đã xong">✓</span>' : '';
+        return '<a href="' + href + '"' + (location.hash === href ? ' class="active"' : '') + '>' + esc(title) + tick + '</a>';
+      };
+      let links = lessons.map((lesson) => link(lesson.id, String(lesson.id) === root
+        ? 'Tổng quan dự án' : lesson.title.replace(/^Dự án \d+ · /, ''))).join('');
+      if (!phase.lessons.some((lesson) => String(lesson.id).startsWith(root + '-'))) {
+        const data = LESSONS[root];
+        (data?.blocks || []).filter((block) => block.type === 'h2').forEach((block, i) => {
+          links += link(root, block.text, 'sec-' + (i + 1));
+        });
+        if (data?.exercises?.length) links += link(root, 'Bài tập thực hành', 'sec-ex');
+        if (data?.quiz?.length) links += link(root, 'Trắc nghiệm nhanh', 'sec-quiz');
+      }
+      return '<details class="nav-project"' + (active || searching ? ' open' : '') + '><summary>' +
+        esc(project.projectTitle || project.title) + '</summary><div class="project-parts">' + links + '</div></details>';
+    }).join('');
+  }
 
   function renderNav() {
     const q = norm(query.trim());
@@ -404,33 +448,49 @@
       const lessons = p.lessons.filter((l) => !q || searchIndex.get(String(l.id)).includes(q) || norm(p.title).includes(q));
       if (q && !lessons.length) return '';
       any = true;
-      const open = q ? true : openPhases.has(p.id);
+      const open = q ? !foldedResults.has(p.id) : expandedPhase === p.id;
       const cur = currentPhase === p.id;
-      const items = lessons.map((l) => {
+      const items = p.id === 12 ? projectMenu(p, lessons, q) : lessons.map((l) => {
         const lid = String(l.id);
         const cls = [currentLesson === lid ? 'active' : '', hasContent(lid) ? '' : 'soon'].join(' ').trim();
         return '<a href="#/lesson/' + lid + '"' + (cls ? ' class="' + cls + '"' : '') + '><span class="ln">' + (l.project ? '★' : esc(lid)) + '</span><span>' + esc(l.title) + '</span>' + (state.done[lid] ? '<span class="tick" aria-label="đã xong">✓</span>' : '') + '</a>';
       }).join('');
-      return '<div class="nav-phase' + (open ? ' open' : '') + (cur ? ' current' : '') + (phaseReady(p) ? ' ready' : '') + '" data-phase="' + p.id + '">' +
+      const heading = !q && sectionTitles.has(p.id) ? '<h2 class="nav-heading">' + sectionTitles.get(p.id) + '</h2>' : '';
+      return heading + '<div class="nav-phase' + (open ? ' open' : '') + (cur ? ' current' : '') + (phaseReady(p) ? ' ready' : '') + '" data-phase="' + p.id + '">' +
         '<button type="button" class="nav-phase-head" aria-expanded="' + open + '"><span class="nav-phase-num">' + p.id + '</span><span class="nav-phase-title">' + esc(p.title) + '</span>' +
         '<span class="nav-phase-count">' + doneCount(p) + '/' + p.lessons.length + '</span>' +
         '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
         '<div class="nav-lessons"><a href="#/phase/' + p.id + '"' + (currentLesson === null && currentPhase === p.id ? ' class="active"' : '') + '><span class="ln">◎</span><span>Tổng quan giai đoạn</span></a>' + items + '</div></div>';
     }).join('');
-    nav.innerHTML = any ? html : '<div class="nav-empty">Không có bài nào khớp "' + esc(query) + '".</div>';
+    const shortcuts = '<div class="nav-shortcuts"><a href="#/">Tổng quan khóa học</a>' +
+      (META.has(state.lastLesson) ? '<a href="#/lesson/' + esc(state.lastLesson) + '">Học tiếp <span>' + esc(META.get(state.lastLesson).lesson.title) + '</span></a>' : '') + '</div>';
+    nav.innerHTML = (q ? '<h2 class="nav-heading">Kết quả tìm kiếm</h2>' : shortcuts) +
+      (any ? html : '<div class="nav-empty">Không có bài nào khớp "' + esc(query) + '".</div>');
+    const active = nav.querySelector('.nav-lessons a.active') ||
+      (!q && (!location.hash || location.hash === '#/') && nav.querySelector('.nav-shortcuts a'));
+    if (active) active.setAttribute('aria-current', 'page');
   }
 
   nav.addEventListener('click', (ev) => {
     const head = ev.target.closest('.nav-phase-head');
     if (head) {
       const pid = +head.parentElement.dataset.phase;
-      if (openPhases.has(pid)) openPhases.delete(pid); else openPhases.add(pid);
+      if (query.trim()) {
+        if (foldedResults.has(pid)) foldedResults.delete(pid); else foldedResults.add(pid);
+      } else {
+        expandedPhase = expandedPhase === pid ? null : pid;
+      }
       renderNav();
+      nav.querySelector('[data-phase="' + pid + '"] button').focus({ preventScroll: true });
       return;
     }
     if (ev.target.closest('a')) closeNav();
   });
-  searchInput.addEventListener('input', () => { query = searchInput.value; renderNav(); });
+  searchInput.addEventListener('input', () => {
+    query = searchInput.value;
+    foldedResults.clear();
+    renderNav();
+  });
 
   function renderTopProgress() {
     const d = totalDone();
@@ -466,6 +526,10 @@
   syncNavToggle();
 
   /* theme */
+  $('.skip').addEventListener('click', (event) => {
+    event.preventDefault();
+    $('#main').focus();
+  });
   $('#themeToggle').addEventListener('click', () => {
     const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', next);
@@ -523,11 +587,15 @@
     if (kind === 'lesson' && META.has(String(arg))) {
       currentLesson = String(arg);
       currentPhase = META.get(currentLesson).phase.id;
-      openPhases.add(currentPhase);
+      expandedPhase = currentPhase;
+      if (state.lastLesson !== currentLesson) {
+        state.lastLesson = currentLesson;
+        save();
+      }
       viewLesson(currentLesson);
     } else if (kind === 'phase' && PHASES.some((p) => String(p.id) === String(arg))) {
       currentPhase = +arg;
-      openPhases.add(currentPhase);
+      expandedPhase = currentPhase;
       viewPhase(arg);
     } else if (kind === '' ) {
       viewHome();
@@ -539,6 +607,11 @@
     if (keepScroll === true) window.scrollTo(0, y); else window.scrollTo(0, 0);
     const active = $('#nav a.active');
     if (active && active.scrollIntoView) active.scrollIntoView({ block: 'nearest' });
+    if (currentLesson && parts[2] && keepScroll !== true) {
+      view.querySelectorAll('h2[id]').forEach((heading) => {
+        if (heading.id === parts[2]) heading.scrollIntoView({ block: 'start' });
+      });
+    }
   }
   window.addEventListener('hashchange', () => route());
   route();
